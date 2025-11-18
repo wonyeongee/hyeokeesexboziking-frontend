@@ -19,12 +19,60 @@ export default function RegisterPage() {
   const [successMsg, setSuccessMsg] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
 
+  // ✅ 이메일 형식 검증
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    return emailRegex.test(email)
+  }
+
+  // ✅ 비밀번호 강도 검증 (최소 8자 이상)
+  const validatePassword = (password: string) => {
+    return password.length >= 8
+  }
+
+  // ✅ 사업자등록번호 형식 검증 (10자리 숫자)
+  const validateBRN = (brn: string) => {
+    const brnRegex = /^\d{10}$/
+    return brnRegex.test(brn.replace(/-/g, ''))
+  }
+
   // ✅ 회원가입 처리
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setIsSubmitting(true)
     setSuccessMsg('')
     setErrorMsg('')
+
+    // ✅ 클라이언트 사이드 유효성 검사
+    if (!formData.email || !formData.password || !formData.company || !formData.brn) {
+      setErrorMsg('모든 필드를 입력해주세요.')
+      setIsSubmitting(false)
+      return
+    }
+
+    if (!validateEmail(formData.email)) {
+      setErrorMsg('올바른 이메일 형식을 입력해주세요.')
+      setIsSubmitting(false)
+      return
+    }
+
+    if (!validatePassword(formData.password)) {
+      setErrorMsg('비밀번호는 최소 8자 이상이어야 합니다.')
+      setIsSubmitting(false)
+      return
+    }
+
+    if (!validateBRN(formData.brn)) {
+      setErrorMsg('사업자등록번호는 10자리 숫자여야 합니다.')
+      setIsSubmitting(false)
+      return
+    }
+
+    if (formData.company.trim().length < 2) {
+      setErrorMsg('회사명은 최소 2자 이상이어야 합니다.')
+      setIsSubmitting(false)
+      return
+    }
 
     try {
       const response = await fetch('/api/signup', {
@@ -202,7 +250,7 @@ export default function RegisterPage() {
               }}
             />
 
-            <form onSubmit={handleSubmit} className="relative z-10">
+            <form id="register-form" onSubmit={handleSubmit} className="relative z-10">
               <div className="absolute left-[480px] top-[50px] w-[500px] slide-up-in-delay-2">
                 <label htmlFor="company" className="block text-lg mb-2 text-white font-normal">
                   Company :
